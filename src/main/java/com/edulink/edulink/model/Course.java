@@ -32,6 +32,6 @@ public class Course {
             joinColumns = @JoinColumn(name = "course_id"),
             inverseJoinColumns = @JoinColumn(name = "student_id")
     )
-    @JsonIgnore  // ✅ prevents recursion + concurrent modification
+    @JsonIgnore
     private Set<User> students = new HashSet<>();
 }
