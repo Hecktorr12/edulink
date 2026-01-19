@@ -24,6 +24,5 @@ public class CourseDTO {
     private UserDTO instructor;
     private Set<UserDTO> students;
 
-    public <R> CourseDTO(Long id, String title, String description, String s, R r) {
-    }
+
 }

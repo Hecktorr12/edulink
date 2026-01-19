@@ -37,7 +37,7 @@ public class UserService {
 
     public List<User> getAllInstructors(){
         return userRepository.findAll().stream()
-                .filter(user -> user.getRole() == Role.STUDENT)
+                .filter(user -> user.getRole() == Role.ROLE_STUDENT)
                 .toList();
     }
 

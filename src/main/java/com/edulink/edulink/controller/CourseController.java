@@ -1,6 +1,7 @@
 package com.edulink.edulink.controller;
 
 import com.edulink.edulink.dto.CourseDTO;
+import com.edulink.edulink.dto.UserDTO;
 import com.edulink.edulink.model.Course;
 import com.edulink.edulink.model.User;
 import com.edulink.edulink.service.AuthService;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -29,16 +31,41 @@ public class CourseController {
     private UserService userService;
 
     private CourseDTO convertToDTO(Course course) {
+
+        // Convert Instructor to DTO
+        User instructor = course.getInstructor();
+        UserDTO instructorDTO = null;
+        if (instructor != null) {
+            instructorDTO = new UserDTO(
+                    instructor.getId(),
+                    instructor.getName(),
+                    instructor.getEmail(),
+                    instructor.getRole()
+            );
+        }
+
+        // Convert Students to DTOs
+        Set<UserDTO> studentDTOs = course.getStudents().stream()
+                .map(s -> new UserDTO(
+                        s.getId(),
+                        s.getName(),
+                        s.getEmail(),
+                        s.getRole()
+                ))
+                .collect(Collectors.toSet());
+
+        // Return final course DTO
         return new CourseDTO(
                 course.getId(),
                 course.getTitle(),
                 course.getDescription(),
-                course.getInstructor() != null ? course.getInstructor().getEmail() : null,
-                course.getStudents() != null
-                        ? course.getStudents().stream().map(User::getEmail).collect(Collectors.toList())
-                        : null
+                course.getThumbnail(),
+                instructorDTO,
+                studentDTOs
         );
     }
+
+
 
     @PreAuthorize("hasRole('INSTRUCTOR')")
     @PostMapping
