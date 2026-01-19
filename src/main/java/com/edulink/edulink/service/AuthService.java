@@ -1,4 +1,4 @@
-package com.edulink.edulink.security;
+package com.edulink.edulink.service;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

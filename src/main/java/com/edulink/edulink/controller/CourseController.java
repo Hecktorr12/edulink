@@ -3,7 +3,7 @@ package com.edulink.edulink.controller;
 import com.edulink.edulink.dto.CourseDTO;
 import com.edulink.edulink.model.Course;
 import com.edulink.edulink.model.User;
-import com.edulink.edulink.security.AuthService;
+import com.edulink.edulink.service.AuthService;
 import com.edulink.edulink.service.CourseService;
 import com.edulink.edulink.service.UserService;
 import jakarta.validation.Valid;
