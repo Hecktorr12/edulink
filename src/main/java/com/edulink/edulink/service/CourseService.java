@@ -25,18 +25,17 @@ public class CourseService {
     }
 
     public List<Course> getAllCourses(){
-        return courseRepository.findAll();
+        return courseRepository.findByEnabledTrue();
     }
 
     public Optional<Course> getCourseById(Long id){
-        return courseRepository.findById(id);
+        return courseRepository.findByIdAndEnabledTrue(id);
     }
 
     public Course updateCourse(Long courseId, Course newCourseData, User requester) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found"));
 
-        // If not Admin & not Instructor-owner → reject
         if (!isOwnerOrAdmin(course, requester)) {
             throw new AccessDeniedException("You are not allowed to update this course.");
         }
@@ -56,12 +55,21 @@ public class CourseService {
             throw new AccessDeniedException("You are not allowed to delete this course.");
         }
 
-        courseRepository.delete(course);
+        course.setEnabled(false);
+        courseRepository.save(course);
+    }
+
+    public void enableCourse(Long courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        course.setEnabled(true);
+        courseRepository.save(course);
     }
 
     public Course assignInstructor(Long courseId, Long instructorId){
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+        Course course = courseRepository.findByIdAndEnabledTrue(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found or disabled"));
         User instructor = userRepository.findById(instructorId)
                 .orElseThrow(() -> new RuntimeException("Instructor not found"));
 
@@ -70,8 +78,8 @@ public class CourseService {
     }
 
     public Course enrollStudent(Long courseId, Long studentId){
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(()-> new RuntimeException("Course not found"));
+        Course course = courseRepository.findByIdAndEnabledTrue(courseId)
+                .orElseThrow(() -> new RuntimeException("Course not found or disabled"));
         User student = userRepository.findById(studentId)
                 .orElseThrow(()-> new RuntimeException("Student not found"));
 
@@ -81,7 +89,7 @@ public class CourseService {
 
 
     private boolean isOwnerOrAdmin(Course course, User requester) {
-        boolean isAdmin = requester.getRole().name().equals("ADMIN");
+        boolean isAdmin = requester.getRole().name().equals("ROLE_ADMIN");
 
         boolean isOwner = course.getInstructor() != null &&
                 course.getInstructor().getEmail().equals(requester.getEmail());

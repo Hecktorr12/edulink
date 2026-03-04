@@ -1,4 +1,4 @@
-package com.edulink.edulink.model;
+package com.edulink.edulink.enums;
 
 public enum Role {
     ROLE_ADMIN,

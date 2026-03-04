@@ -1,7 +1,6 @@
 package com.edulink.edulink.dto;
 
-import com.edulink.edulink.model.Role;
-import jakarta.validation.*;
+import com.edulink.edulink.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;

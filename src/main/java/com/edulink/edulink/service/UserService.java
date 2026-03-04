@@ -1,6 +1,6 @@
 package com.edulink.edulink.service;
 
-import com.edulink.edulink.model.Role;
+import com.edulink.edulink.enums.Role;
 import com.edulink.edulink.model.User;
 import com.edulink.edulink.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,25 +20,38 @@ public class UserService {
     }
 
     public List<User> getAllUsers(){
-        return userRepository.findAll();
+        return userRepository.findByEnabledTrue();
     }
 
     public Optional<User> getUserById(Long id){
-        return userRepository.findById(id);
+        return userRepository.findByIdAndEnabledTrue(id);
     }
 
     public Optional<User> getUserByEmail(String email){
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmail(email)
+                .filter(User::isEnabled);
     }
 
-    public void deleteUser(Long id){
-        userRepository.deleteById(id);
+    public void disableUser(Long id){
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setEnabled(false);
+        userRepository.save(user);
+    }
+
+    public void enableUser(Long id){
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setEnabled(true);
+        userRepository.save(user);
     }
 
     public List<User> getAllInstructors(){
-        return userRepository.findAll().stream()
-                .filter(user -> user.getRole() == Role.ROLE_STUDENT)
+        return userRepository.findByEnabledTrue()
+                .stream()
+                .filter(user -> user.getRole() == Role.ROLE_INSTRUCTOR)
                 .toList();
     }
-
 }

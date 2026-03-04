@@ -61,9 +61,16 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{id}")
-    public String deleteUser(@PathVariable Long id){
-        userService.deleteUser(id);
-        return "User deleted successfully";
+    @PatchMapping("/{id}/disable")
+    public String disableUser(@PathVariable Long id){
+        userService.disableUser(id);
+        return "User disabled successfully";
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/enable")
+    public String enableUser(@PathVariable Long id){
+        userService.enableUser(id);
+        return "User enabled successfully";
     }
 }

@@ -32,7 +32,6 @@ public class CourseController {
 
     private CourseDTO convertToDTO(Course course) {
 
-        // Convert Instructor to DTO
         User instructor = course.getInstructor();
         UserDTO instructorDTO = null;
         if (instructor != null) {
@@ -44,7 +43,6 @@ public class CourseController {
             );
         }
 
-        // Convert Students to DTOs
         Set<UserDTO> studentDTOs = course.getStudents().stream()
                 .map(s -> new UserDTO(
                         s.getId(),
@@ -101,15 +99,23 @@ public class CourseController {
         return convertToDTO(updated);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/disable")
     @PreAuthorize("hasRole('INSTRUCTOR')")
-    public String deleteCourse(@PathVariable Long id) {
+    public String disableCourse(@PathVariable Long id) {
 
         String email = authService.getLoggedInEmail();
         User requester = userService.getUserByEmail(email).get();
 
         courseService.deleteCourse(id, requester);
-        return "Course deleted successfully";
+        return "Course disabled successfully";
+    }
+
+    @PatchMapping("/{id}/enable")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String enableCourse(@PathVariable Long id) {
+
+        courseService.enableCourse(id);
+        return "Course enabled successfully";
     }
 
 
